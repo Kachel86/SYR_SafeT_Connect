@@ -1,0 +1,53 @@
+{
+    "name": "iobroker.syr-safet-connect",
+    "version": "0.1.0",
+    "description": "Local control of the SYR SAFE-T connect leak protection via its service interface (RS485 or TCP bridge) - no cloud",
+    "author": {
+        "name": "Kachel86",
+        "email": "85255742+Kachel86@users.noreply.github.com"
+    },
+    "homepage": "https://github.com/Kachel86/SYR_SafeT_Connect",
+    "license": "MIT",
+    "keywords": [
+        "ioBroker",
+        "SYR",
+        "SAFE-T connect",
+        "leak protection",
+        "Leckageschutz",
+        "water",
+        "valve",
+        "RS485"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Kachel86/SYR_SafeT_Connect.git"
+    },
+    "bugs": {
+        "url": "https://github.com/Kachel86/SYR_SafeT_Connect/issues"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "dependencies": {
+        "@iobroker/adapter-core": "^3.2.3",
+        "serialport": "^12.0.0"
+    },
+    "devDependencies": {
+        "@iobroker/testing": "^5.0.0",
+        "mocha": "^11.0.0"
+    },
+    "main": "main.js",
+    "files": [
+        "admin/",
+        "lib/",
+        "main.js",
+        "io-package.json",
+        "LICENSE"
+    ],
+    "scripts": {
+        "test": "npm run test:unit && npm run test:package",
+        "test:unit": "node --test test/unit/protocol.test.js test/unit/tcp.test.js test/unit/adapter.test.js",
+        "test:package": "mocha test/package --exit",
+        "test:integration": "mocha test/integration --exit"
+    }
+}

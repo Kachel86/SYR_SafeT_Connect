@@ -1,0 +1,116 @@
+{
+    "common": {
+        "name": "syr-safet-connect",
+        "version": "0.1.0",
+        "news": {
+            "0.1.0": {
+                "en": "Initial release",
+                "de": "Erste Veröffentlichung",
+                "ru": "Первый выпуск",
+                "pt": "Lançamento inicial",
+                "nl": "Eerste release",
+                "fr": "Première version",
+                "it": "Prima versione",
+                "es": "Versión inicial",
+                "pl": "Pierwsze wydanie",
+                "uk": "Перший випуск",
+                "zh-cn": "首次发布"
+            }
+        },
+        "titleLang": {
+            "en": "SYR SAFE-T connect (local)",
+            "de": "SYR SAFE-T connect (lokal)",
+            "ru": "SYR SAFE-T connect (локально)",
+            "pt": "SYR SAFE-T connect (local)",
+            "nl": "SYR SAFE-T connect (lokaal)",
+            "fr": "SYR SAFE-T connect (local)",
+            "it": "SYR SAFE-T connect (locale)",
+            "es": "SYR SAFE-T connect (local)",
+            "pl": "SYR SAFE-T connect (lokalnie)",
+            "uk": "SYR SAFE-T connect (локально)",
+            "zh-cn": "SYR SAFE-T connect（本地）"
+        },
+        "desc": {
+            "en": "Local control of the SYR SAFE-T connect leak protection via its service interface (RS485 or TCP bridge) - no cloud",
+            "de": "Lokale Steuerung des SYR SAFE-T connect Leckageschutzes über die Service-Schnittstelle (RS485 oder TCP-Bridge) - ohne Cloud",
+            "ru": "Локальное управление защитой от протечек SYR SAFE-T connect через сервисный интерфейс (RS485 или TCP-мост) - без облака",
+            "pt": "Controlo local da proteção contra fugas SYR SAFE-T connect através da interface de serviço (RS485 ou ponte TCP) - sem nuvem",
+            "nl": "Lokale bediening van de SYR SAFE-T connect lekbeveiliging via de service-interface (RS485 of TCP-bridge) - zonder cloud",
+            "fr": "Contrôle local de la protection anti-fuite SYR SAFE-T connect via son interface de service (RS485 ou passerelle TCP) - sans cloud",
+            "it": "Controllo locale della protezione perdite SYR SAFE-T connect tramite l'interfaccia di servizio (RS485 o bridge TCP) - senza cloud",
+            "es": "Control local de la protección contra fugas SYR SAFE-T connect a través de su interfaz de servicio (RS485 o puente TCP) - sin nube",
+            "pl": "Lokalne sterowanie zabezpieczeniem przed wyciekiem SYR SAFE-T connect przez interfejs serwisowy (RS485 lub mostek TCP) - bez chmury",
+            "uk": "Локальне керування захистом від протікання SYR SAFE-T connect через сервісний інтерфейс (RS485 або TCP-міст) - без хмари",
+            "zh-cn": "通过服务接口（RS485 或 TCP 网桥）本地控制 SYR SAFE-T connect 防漏水装置 - 无需云"
+        },
+        "authors": ["Kachel86 <85255742+Kachel86@users.noreply.github.com>"],
+        "keywords": ["SYR", "SAFE-T connect", "leak protection", "Leckageschutz", "water", "valve", "RS485"],
+        "licenseInformation": {
+            "type": "free",
+            "license": "MIT"
+        },
+        "platform": "Javascript/Node.js",
+        "icon": "syr-safet-connect.png",
+        "enabled": true,
+        "extIcon": "https://raw.githubusercontent.com/Kachel86/SYR_SafeT_Connect/main/admin/syr-safet-connect.png",
+        "readme": "https://github.com/Kachel86/SYR_SafeT_Connect/blob/main/README.md",
+        "loglevel": "info",
+        "tier": 3,
+        "mode": "daemon",
+        "type": "household",
+        "compact": true,
+        "connectionType": "local",
+        "dataSource": "poll",
+        "messagebox": true,
+        "adminUI": {
+            "config": "json"
+        },
+        "dependencies": [
+            {
+                "js-controller": ">=5.0.19"
+            }
+        ],
+        "globalDependencies": [
+            {
+                "admin": ">=7.0.23"
+            }
+        ]
+    },
+    "native": {
+        "connectionType": "serial",
+        "serialPort": "",
+        "baudRate": 19200,
+        "tcpHost": "",
+        "tcpPort": 500,
+        "pollInterval": 30,
+        "temperatureInterval": 120,
+        "startupWait": 220,
+        "avoidStart": 180,
+        "avoidEnd": 210,
+        "readOnly": false
+    },
+    "objects": [],
+    "instanceObjects": [
+        {
+            "_id": "info",
+            "type": "channel",
+            "common": {
+                "name": "Information"
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.connection",
+            "type": "state",
+            "common": {
+                "role": "indicator.connected",
+                "name": "Device answers",
+                "type": "boolean",
+                "read": true,
+                "write": false,
+                "def": false
+            },
+            "native": {}
+        }
+    ]
+}

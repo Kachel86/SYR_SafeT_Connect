@@ -1,0 +1,172 @@
+{
+    "i18n": false,
+    "type": "tabs",
+    "items": {
+        "connectionTab": {
+            "type": "panel",
+            "label": { "en": "Connection", "de": "Verbindung" },
+            "items": {
+                "connectionType": {
+                    "type": "select",
+                    "label": { "en": "Connection type", "de": "Verbindungsart" },
+                    "options": [
+                        {
+                            "label": { "en": "Serial port (RS485 adapter on this host)", "de": "Serielle Schnittstelle (RS485-Adapter an diesem Rechner)" },
+                            "value": "serial"
+                        },
+                        {
+                            "label": { "en": "TCP (serial-to-network bridge)", "de": "TCP (Seriell-zu-Netzwerk-Bridge)" },
+                            "value": "tcp"
+                        }
+                    ],
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4
+                },
+                "serialPort": {
+                    "type": "autocompleteSendTo",
+                    "command": "listPorts",
+                    "freeSolo": true,
+                    "newLine": true,
+                    "label": { "en": "Serial port", "de": "Serielle Schnittstelle" },
+                    "help": {
+                        "en": "e.g. /dev/ttyUSB0 - better use a stable /dev/serial/by-id/... path or a udev symlink",
+                        "de": "z. B. /dev/ttyUSB0 - besser einen festen /dev/serial/by-id/...-Pfad oder einen udev-Symlink verwenden"
+                    },
+                    "hidden": "data.connectionType !== 'serial'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 8,
+                    "lg": 6
+                },
+                "baudRate": {
+                    "type": "number",
+                    "label": { "en": "Baud rate", "de": "Baudrate" },
+                    "help": { "en": "19200 for the SAFE-T connect", "de": "19200 beim SAFE-T connect" },
+                    "min": 1200,
+                    "hidden": "data.connectionType !== 'serial'",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 2
+                },
+                "tcpHost": {
+                    "type": "text",
+                    "newLine": true,
+                    "label": { "en": "IP address / host name of the bridge", "de": "IP-Adresse / Hostname der Bridge" },
+                    "help": {
+                        "en": "The bridge must forward the raw serial data (TCP server mode, 19200 baud 8N1 on the serial side)",
+                        "de": "Die Bridge muss die seriellen Daten unverändert durchreichen (TCP-Server-Modus, seriell 19200 Baud 8N1)"
+                    },
+                    "hidden": "data.connectionType !== 'tcp'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4
+                },
+                "tcpPort": {
+                    "type": "port",
+                    "label": { "en": "Port", "de": "Port" },
+                    "hidden": "data.connectionType !== 'tcp'",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 3,
+                    "lg": 2
+                },
+                "readOnly": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "label": { "en": "Read-only mode (ignore all commands)", "de": "Nur lesen (alle Befehle ignorieren)" },
+                    "help": {
+                        "en": "Valve, timer, present/away and alarm acknowledge cannot be switched from ioBroker",
+                        "de": "Ventil, Timer, Anwesend/Abwesend und Alarm-Quittierung können nicht aus ioBroker geschaltet werden"
+                    },
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12
+                }
+            }
+        },
+        "timingTab": {
+            "type": "panel",
+            "label": { "en": "Timing", "de": "Zeitverhalten" },
+            "items": {
+                "timingInfo": {
+                    "type": "staticText",
+                    "text": {
+                        "en": "The internet module of the SAFE-T connect talks to the device about every 3 min 14 s. The adapter syncs to it and keeps the time slot free in which the module is expected. Only change these values if you know why.",
+                        "de": "Das Internetmodul des SAFE-T connect spricht etwa alle 3 min 14 s mit dem Gerät. Der Adapter synchronisiert sich darauf und hält das Zeitfenster frei, in dem das Modul erwartet wird. Diese Werte nur ändern, wenn du weißt warum."
+                    },
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12
+                },
+                "pollInterval": {
+                    "type": "number",
+                    "newLine": true,
+                    "label": { "en": "Poll interval", "de": "Abfrageintervall" },
+                    "unit": "s",
+                    "min": 10,
+                    "max": 3600,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 3
+                },
+                "temperatureInterval": {
+                    "type": "number",
+                    "label": { "en": "Minimum time between temperature updates", "de": "Mindestabstand Temperatur-Updates" },
+                    "help": { "en": "The temperature reading jitters", "de": "Der Temperaturwert schwankt" },
+                    "unit": "s",
+                    "min": 0,
+                    "max": 3600,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 3
+                },
+                "startupWait": {
+                    "type": "number",
+                    "newLine": true,
+                    "label": { "en": "Wait for the internet module at start", "de": "Beim Start auf das Internetmodul warten" },
+                    "help": {
+                        "en": "Polling starts earlier as soon as the module was seen",
+                        "de": "Die Abfrage startet früher, sobald das Modul gesehen wurde"
+                    },
+                    "unit": "s",
+                    "min": 0,
+                    "max": 600,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 3
+                },
+                "avoidStart": {
+                    "type": "number",
+                    "label": { "en": "Keep free from (after module)", "de": "Freihalten ab (nach Modul)" },
+                    "unit": "s",
+                    "min": 0,
+                    "max": 600,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 3
+                },
+                "avoidEnd": {
+                    "type": "number",
+                    "label": { "en": "Keep free until (after module)", "de": "Freihalten bis (nach Modul)" },
+                    "unit": "s",
+                    "min": 0,
+                    "max": 600,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 3
+                }
+            }
+        }
+    }
+}
