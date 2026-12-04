@@ -6,7 +6,7 @@
         "name": "Kachel86",
         "email": "85255742+Kachel86@users.noreply.github.com"
     },
-    "homepage": "https://github.com/Kachel86/SYR_SafeT_Connect",
+    "homepage": "https://github.com/Kachel86/syr-safet-connect",
     "license": "MIT",
     "keywords": [
         "ioBroker",
@@ -20,10 +20,10 @@
     ],
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Kachel86/SYR_SafeT_Connect.git"
+        "url": "git+https://github.com/Kachel86/syr-safet-connect.git"
     },
     "bugs": {
-        "url": "https://github.com/Kachel86/SYR_SafeT_Connect/issues"
+        "url": "https://github.com/Kachel86/syr-safet-connect/issues"
     },
     "engines": {
         "node": ">=20"
@@ -33,7 +33,7 @@
         "serialport": "^12.0.0"
     },
     "devDependencies": {
-        "@iobroker/testing": "^5.0.0",
+        "@iobroker/testing": "^5.2.2",
         "mocha": "^11.0.0"
     },
     "main": "main.js",
