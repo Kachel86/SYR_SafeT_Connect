@@ -2,8 +2,6 @@
 
 # ioBroker.syr-safet-connect
 
-[![NPM version](https://img.shields.io/npm/v/iobroker.syr-safet-connect.svg)](https://www.npmjs.com/package/iobroker.syr-safet-connect)
-[![Downloads](https://img.shields.io/npm/dm/iobroker.syr-safet-connect.svg)](https://www.npmjs.com/package/iobroker.syr-safet-connect)
 ![Test and Release](https://github.com/Kachel86/syr-safet-connect/workflows/Test%20and%20Release/badge.svg)
 
 ## SYR SAFE-T connect adapter for ioBroker - local, no cloud
@@ -84,13 +82,13 @@ Credit where credit is due: the TCP idea comes from the Node-RED flow posted in 
 
 ## Installation
 
-Until the adapter is in the official repository: in ioBroker Admin go to *Adapters*, click the GitHub icon (*Install from custom URL*), choose *Custom* and enter
+The adapter is not in the official ioBroker repository - you install it directly from GitHub: in ioBroker Admin go to *Adapters*, click the GitHub icon (*Install from custom URL*), choose *Custom* and enter
 
 ```text
 https://github.com/Kachel86/syr-safet-connect
 ```
 
-Then add an instance and open its settings.
+Then add an instance and open its settings. Updates are installed the same way.
 
 ## Configuration
 
