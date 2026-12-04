@@ -45,7 +45,7 @@ test('adapter via TCP: objects, values, commands, connection state', async () =>
         assert.strictEqual(obj('raw.BSI').common.type, 'string');
         assert.deepStrictEqual(
             adapter.subscriptions.map(s => s.replace(`${adapter.namespace}.`, '')).sort(),
-            ['alarm.acknowledge', 'leakage.disableTimer', 'mode.awayLimit', 'mode.present', 'valve.open'],
+            ['alarm.acknowledge', 'leakage.disableTimer', 'leakage.timeLimit', 'mode.awayLimit', 'mode.present', 'mode.presentLimit', 'valve.open'],
         );
 
         await waitFor(() => val(adapter, 'water.total') === 595713, 6000, 'values');
@@ -68,11 +68,23 @@ test('adapter via TCP: objects, values, commands, connection state', async () =>
         assert.ok(adapter.logs.some(l => l[0] === 'warn' && l[1].includes('using 30 l')));
         adapter.userWrite('mode.awayLimit', 80);
         await waitFor(() => val(adapter, 'mode.awayLimit') === 80 && ack(adapter, 'mode.awayLimit'), 6000, 'away 80 l');
+        adapter.userWrite('mode.awayLimit', 150); // above the 100 l of the SYR manual
+        await new Promise(r => setTimeout(r, 1500));
+        assert.strictEqual(bridge.sim.state.UL, '8', 'away limit above 100 l sent');
         adapter.userWrite('mode.present', true);
         await waitFor(() => val(adapter, 'mode.present') === true && ack(adapter, 'mode.present'), 6000, 'present');
         adapter.userWrite('mode.awayLimit', 50); // stored only
         await new Promise(r => setTimeout(r, 1500));
         assert.strictEqual(bridge.sim.state.UL, '0', 'limit sent while present');
+
+        // present limit and time limit
+        assert.strictEqual(obj('mode.presentLimit').common.write, true);
+        assert.strictEqual(obj('leakage.presenceLimit'), undefined);
+        assert.strictEqual(val(adapter, 'mode.presentLimit'), 250);
+        adapter.userWrite('mode.presentLimit', 300);
+        await waitFor(() => val(adapter, 'mode.presentLimit') === 300 && ack(adapter, 'mode.presentLimit'), 6000, 'present limit 300 l');
+        adapter.userWrite('leakage.timeLimit', 90);
+        await waitFor(() => val(adapter, 'leakage.timeLimit') === 90 && ack(adapter, 'leakage.timeLimit'), 6000, 'time limit 90 min');
 
         // alarm acknowledge
         bridge.sim.state.ALA = 'A0';
@@ -87,14 +99,16 @@ test('adapter via TCP: objects, values, commands, connection state', async () =>
         adapter.userWrite('leakage.disableTimer', -1);
         adapter.userWrite('valve.open', 'maybe');
         adapter.userWrite('mode.awayLimit', 999);
+        adapter.userWrite('mode.presentLimit', 2000);
+        adapter.userWrite('leakage.timeLimit', 5);
         await new Promise(r => setTimeout(r, 1500));
         assert.strictEqual(bridge.sim.writes().length, sentBefore, 'invalid command sent');
-        assert.strictEqual(adapter.logs.filter(l => l[0] === 'warn' && /Invalid/.test(l[1])).length, 3);
+        assert.strictEqual(adapter.logs.filter(l => l[0] === 'warn' && /Invalid/.test(l[1])).length, 6);
 
         // every command went out in admin mode
         assert.deepStrictEqual(
             bridge.sim.writes().map(w => `${w.cmd}${w.admin ? '' : ' NOT ADMIN'}`),
-            ['setAB2', 'setTMP60', 'setUL3', 'setUL8', 'setUL0', 'clrALA'],
+            ['setAB2', 'setTMP60', 'setUL3', 'setUL8', 'setUL0', 'setLE6', 'setT13', 'clrALA'],
         );
         assert.deepStrictEqual(adapter.logs.filter(l => l[0] === 'error'), []);
     } finally {

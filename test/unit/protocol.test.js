@@ -3,7 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const EventEmitter = require('node:events');
-const { SyrProtocol, buildCommand, awayLimitToUL, parseBool, POLL_COMMANDS } = require('../../lib/protocol');
+const { SyrProtocol, buildCommand, awayLimitToUL, presentLimitToLE, timeLimitToT1, parseBool, POLL_COMMANDS } = require('../../lib/protocol');
 const { SyrSimulator } = require('../lib/simulator');
 const { FakeClock } = require('../lib/clock');
 
@@ -67,10 +67,22 @@ test('frames commands correctly', () => {
 
 test('helpers validate input', () => {
     assert.strictEqual(awayLimitToUL(30), 3);
-    assert.strictEqual(awayLimitToUL(200), 20);
+    assert.strictEqual(awayLimitToUL(100), 10);
     assert.strictEqual(awayLimitToUL(45), 5);
     assert.strictEqual(awayLimitToUL(0), null);
-    assert.strictEqual(awayLimitToUL(210), null);
+    assert.strictEqual(awayLimitToUL(110), null, 'SYR manual: away limit max. 100 l');
+    assert.strictEqual(presentLimitToLE(250), 5);
+    assert.strictEqual(presentLimitToLE(260), 6);
+    assert.strictEqual(presentLimitToLE(100), 2);
+    assert.strictEqual(presentLimitToLE(1500), 30);
+    assert.strictEqual(presentLimitToLE(50), null);
+    assert.strictEqual(presentLimitToLE(1550), null);
+    assert.strictEqual(presentLimitToLE(''), null);
+    assert.strictEqual(timeLimitToT1(60), 2);
+    assert.strictEqual(timeLimitToT1(45), 2);
+    assert.strictEqual(timeLimitToT1(1500), 50);
+    assert.strictEqual(timeLimitToT1(20), null);
+    assert.strictEqual(timeLimitToT1(1530), null);
     assert.strictEqual(awayLimitToUL(null), null);
     assert.strictEqual(awayLimitToUL('abc'), null);
     assert.strictEqual(parseBool('true'), true);
@@ -117,7 +129,7 @@ test('publishes parsed values (double-read values after the second cycle)', () =
             temp: t.values['water.temperature'],
             bat: t.values['battery.voltage'],
             present: t.values['mode.present'],
-            presenceLimit: t.values['leakage.presenceLimit'],
+            presentLimit: t.values['mode.presentLimit'],
             timeLimit: t.values['leakage.timeLimit'],
             timer: t.values['leakage.disableTimer'],
             bsi: t.values['raw.BSI'],
@@ -136,7 +148,7 @@ test('publishes parsed values (double-read values after the second cycle)', () =
             temp: 12.5,
             bat: 6.12,
             present: true,
-            presenceLimit: 250,
+            presentLimit: 250,
             timeLimit: 60,
             timer: 0,
             bsi: '2 (16 bar)',
@@ -166,17 +178,22 @@ test('sends commands in admin mode and validates input', () => {
     t.protocol.setDisableTimer(60);
     assert.strictEqual(t.protocol.setAway(45), 50);
     t.protocol.acknowledgeAlarm();
+    assert.strictEqual(t.protocol.setPresentLimit(260), 300);
+    assert.strictEqual(t.protocol.setTimeLimit(90), 90);
     assert.throws(() => t.protocol.setValve('garbage'));
+    assert.throws(() => t.protocol.setPresentLimit(2000));
+    assert.throws(() => t.protocol.setTimeLimit(10));
+    assert.throws(() => t.protocol.setAway(150));
     assert.throws(() => t.protocol.setDisableTimer(-5));
     assert.throws(() => t.protocol.setDisableTimer(1.5));
     assert.throws(() => t.protocol.setDisableTimer(''));
     assert.throws(() => t.protocol.setAway(500));
-    t.clock.advance(2 * 1000); // sent at once, not after the poll interval
+    t.clock.advance(3 * 1000); // sent at once, not after the poll interval
     const sent = t.sim.received.slice(before).filter(r => r.cmd.startsWith('set') && r.cmd !== 'setADM(2)f');
     sent.push(...t.sim.received.slice(before).filter(r => r.cmd === 'clrALA'));
     assert.deepStrictEqual(
         sent.map(r => `${r.cmd}${r.admin ? '' : ' (NOT admin)'}`),
-        ['setAB2', 'setTMP60', 'setUL5', 'clrALA'],
+        ['setAB2', 'setTMP60', 'setUL5', 'setLE6', 'setT13', 'clrALA'],
     );
     assert.strictEqual(t.sim.received[t.sim.received.length - 1].cmd, 'clrADM');
     t.clock.advance(60 * 1000);
@@ -185,6 +202,8 @@ test('sends commands in admin mode and validates input', () => {
     assert.strictEqual(t.values['mode.present'], false);
     assert.strictEqual(t.values['mode.awayLimit'], 50);
     assert.strictEqual(t.values['alarm.code'], 'FF');
+    assert.strictEqual(t.values['mode.presentLimit'], 300);
+    assert.strictEqual(t.values['leakage.timeLimit'], 90);
 });
 
 test('keeps the time slot of the internet module free', () => {

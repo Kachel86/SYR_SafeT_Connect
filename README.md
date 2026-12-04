@@ -47,7 +47,24 @@ Connect a USB-to-RS485 adapter to the service interface and plug it into the mac
 | Baud rate | 19200 |
 | Data bits / parity / stop bits | 8 / none / 1 |
 
-> **TODO Kachel:** connector type and pinout of the service interface (A, B, GND) - photo coming.
+#### The cable ☎️
+
+The service interface is an **RJ10 jack (4P4C)** - the same plug as on the curly cord between an old telephone and its handset (German: Telefonhörerkabel). So dig out an old phone cord, cut off one end, and you have your cable.
+
+| Pin | Usual colour | Use |
+| --- | --- | --- |
+| 1 | black | not used |
+| 2 | red | RS485 A/B |
+| 3 | green | RS485 B/A |
+| 4 | yellow | not used |
+
+The RS485 link is on **pins 2 and 3** - the two middle wires, red and green on most cables. Colours are not a standard though, so check with a multimeter which wire goes to which pin before you trust them.
+
+Connect pin 2 and pin 3 to A and B of your RS485 adapter. If the adapter gets no answer, swap A and B - nothing gets damaged, it just doesn't talk the wrong way round. 😉
+
+Pins 1 and 4: I don't know what's on them and I left them unconnected. **Never** connect them to your adapter without measuring first - if one of them carries a supply voltage, you don't want it on your adapter's ground or data lines.
+
+**Ground:** my setup runs without a ground wire, only A and B. RS485 is differential, so that usually works on a short cable. Strictly speaking, the receivers need both sides to stay within a few volts of each other (about −7 V to +12 V common mode), and a ground wire is the clean way to guarantee that. Since I don't know if the jack has a ground pin at all, my advice is: leave it at A and B as long as it runs reliably. If you see garbled replies or the connection drops now and then, first find out with a multimeter whether pin 1 or 4 is the device's ground, and only then connect it to the GND of your adapter.
 
 USB adapters may change their name (`/dev/ttyUSB0` → `/dev/ttyUSB1`) after a reboot. Use the stable `/dev/serial/by-id/...` path (the settings page offers it in the drop-down) or a udev rule with a symlink, e.g. `/etc/udev/rules.d/99-usb-serial.rules`:
 
@@ -123,10 +140,10 @@ That's also why the first values can take a few minutes after the adapter starts
 | `water.temperature` | number (°C) | | Water temperature |
 | `battery.voltage` | number (V) | | Battery voltage |
 | `leakage.disableTimer` | number (s) | ✅ | Leak detection paused for x seconds, write `0` to enable it again |
-| `leakage.presenceLimit` | number (l) | | Volume limit while present |
-| `leakage.timeLimit` | number (min) | | Time limit |
+| `leakage.timeLimit` | number (min) | ✅ | Time limit, 30 to 1500 min (0.5 to 25 h) in steps of 30 min |
 | `mode.present` | boolean | ✅ | `true` = present, `false` = away |
-| `mode.awayLimit` | number (l) | ✅ | Volume limit while away, 10 to 200 l in steps of 10 l |
+| `mode.presentLimit` | number (l) | ✅ | Volume limit while present, 100 to 1500 l in steps of 50 l |
+| `mode.awayLimit` | number (l) | ✅ | Volume limit while away, 10 to 100 l in steps of 10 l |
 | `raw.*` | string | | Replies whose meaning is unknown - see below |
 
 ### Controlling the device
@@ -141,9 +158,15 @@ setState('syr-safet-connect.0.mode.awayLimit', 50);
 setState('syr-safet-connect.0.mode.present', false);
 // pause leak detection for 1 hour
 setState('syr-safet-connect.0.leakage.disableTimer', 3600);
+// allow 300 l while present
+setState('syr-safet-connect.0.mode.presentLimit', 300);
+// time limit 1.5 hours
+setState('syr-safet-connect.0.leakage.timeLimit', 90);
 ```
 
 If you write `mode.awayLimit` while the device is present, the value is only stored and used the next time you switch to away. If it is empty when you switch to away, 30 l are used.
+
+The ranges are the ones from the SYR operating manual. Values in between are rounded up to the next step (e.g. 260 l → 300 l), values outside the range are ignored with a warning in the log. The manual also allows switching the time limit and the away limit *off* - the adapter can't do that (yet), because I don't know how the device expects "off" and I didn't want to find out by accident. 🙈
 
 ### Alarms
 
@@ -176,9 +199,9 @@ Every command is sent as `CR LF ESC "1:" <command> CR LF`, the reply is one line
 | `getBAT` | `6,12 4,38 3,90` | Battery voltage - only the first value is used, the others: no idea |
 | `getCEL` | °C × 10 | Water temperature |
 | `getCNO` | text | Product code |
-| `getLE` | × 50 l | Volume limit while present |
+| `getLE` / `setLEx` | × 50 l | Volume limit while present |
 | `getSRN` | text | Serial number |
-| `getT1` | × 30 min | Time limit |
+| `getT1` / `setT1x` | × 30 min | Time limit |
 | `getTMP` / `setTMPx` | s | Leak detection paused for x seconds |
 | `getUL` / `setULx` | 0 / x | 0 = present, x > 0 = away with limit x × 10 l |
 | `getVER` | text | Product name / firmware |
@@ -219,7 +242,7 @@ If you used my JavaScript version before: stop the script, install the adapter, 
 | `Water_temperature` | `water.temperature` |
 | `Battery_voltage` | `battery.voltage` |
 | `Leackage_disabling_timer` | `leakage.disableTimer` |
-| `Limit_Presence` | `leakage.presenceLimit` |
+| `Limit_Presence` | `mode.presentLimit` |
 | `TimeLeackage` | `leakage.timeLimit` |
 | `Presence_state` | `mode.present` |
 | `Limit_Away` | `mode.awayLimit` |
@@ -236,13 +259,13 @@ Don't forget scripts, VIS views and history settings that use the old states. An
 -->
 ### **WORK IN PROGRESS**
 
-- (Kachel86) Initial release: serial and TCP connection, valve, present/away mode, leak detection timer, alarm acknowledge
+- (Kachel86) Initial release: serial and TCP connection, valve, present/away mode with volume limits, time limit, leak detection timer, alarm acknowledge
 
 ## License
 
 MIT License
 
-Copyright (c) 2026 Kachel86 <85255742+Kachel86@users.noreply.github.com>
+Copyright (c) 2026 Kachel86
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

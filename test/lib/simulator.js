@@ -9,7 +9,7 @@ const FRAME = /\r\n\x1b1:([^\r\n]*)\r\n/g;
 
 class SyrSimulator {
     constructor() {
-        this.state = { AB: '1', ALA: 'FF', UL: '0', TMP: '0' };
+        this.state = { AB: '1', ALA: 'FF', UL: '0', TMP: '0', LE: '5', T1: '2' };
         this.admin = false;
         this.received = []; // {cmd, admin}
         this.buffer = '';
@@ -27,9 +27,7 @@ class SyrSimulator {
             getDMA: '2',
             getDOM: '3 min',
             getDRP: '0',
-            getLE: '5',
             getNPS: '657',
-            getT1: '2',
             getT2: '1',
             getTBS: '1',
             getTC: '30',
@@ -85,6 +83,20 @@ class SyrSimulator {
         }
         if (cmd === 'getTMP') {
             return this.state.TMP;
+        }
+        if (cmd === 'getLE') {
+            return this.state.LE;
+        }
+        if (cmd === 'getT1') {
+            return this.state.T1;
+        }
+        if (cmd.startsWith('setLE')) {
+            this.state.LE = cmd.substring(5);
+            return 'ok';
+        }
+        if (cmd.startsWith('setT1')) {
+            this.state.T1 = cmd.substring(5);
+            return 'ok';
         }
         if (cmd === 'setAB1' || cmd === 'setAB2') {
             this.state.AB = cmd.substring(5);

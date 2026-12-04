@@ -167,7 +167,7 @@ class SyrSafetConnect extends utils.Adapter {
                         const limit = await this.getStateAsync('mode.awayLimit');
                         let liters = limit ? limit.val : null;
                         if (awayLimitToUL(liters) === null) {
-                            this.log.warn('mode.awayLimit is empty or out of range (10..200 l) - using 30 l');
+                            this.log.warn('mode.awayLimit is empty or out of range (10..100 l) - using 30 l');
                             liters = 30;
                         }
                         const sent = this.protocol.setAway(liters);
@@ -178,7 +178,7 @@ class SyrSafetConnect extends utils.Adapter {
                 case 'mode.awayLimit': {
                     const ul = awayLimitToUL(state.val);
                     if (ul === null) {
-                        throw new Error(`Invalid away volume limit: ${state.val} (expected 10..200 l)`);
+                        throw new Error(`Invalid away volume limit: ${state.val} (expected 10..100 l)`);
                     }
                     const present = await this.getStateAsync('mode.present');
                     if (present && present.val === false) {
@@ -186,6 +186,16 @@ class SyrSafetConnect extends utils.Adapter {
                     } else {
                         this.log.info(`Away volume limit ${ul * 10} l stored - it is used when switching to away mode`);
                     }
+                    break;
+                }
+                case 'mode.presentLimit': {
+                    const sent = this.protocol.setPresentLimit(state.val);
+                    this.log.info(`Setting the volume limit while present to ${sent} l`);
+                    break;
+                }
+                case 'leakage.timeLimit': {
+                    const sent = this.protocol.setTimeLimit(state.val);
+                    this.log.info(`Setting the time limit to ${sent} min`);
                     break;
                 }
             }
